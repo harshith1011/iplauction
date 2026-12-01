@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { apiUrl } from '../api'
 
-export default function Chat({ socket, selectedFranchise, authToken }: {
+export default function Chat({ socket, selectedFranchise, authToken, inlineOnMobile = false }: {
   socket: any
   selectedFranchise: string | null
   authToken: string
+  inlineOnMobile?: boolean
 }) {
   const [messages, setMessages] = useState<any[]>([])
   const [input, setInput] = useState('')
@@ -60,18 +61,22 @@ export default function Chat({ socket, selectedFranchise, authToken }: {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(open => !open)}
-        aria-expanded={isOpen}
-        aria-controls="auction-chat-panel"
-        className="fixed bottom-4 right-4 z-50 rounded-full border border-amber-300/40 bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-xl shadow-black/40 lg:hidden"
-      >
-        {isOpen ? 'Close chat' : `Team chat${messages.length ? ` · ${messages.length}` : ''}`}
-      </button>
+      {!inlineOnMobile && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(open => !open)}
+          aria-expanded={isOpen}
+          aria-controls="auction-chat-panel"
+          className="fixed bottom-4 right-4 z-50 rounded-full border border-amber-300/40 bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-xl shadow-black/40 lg:hidden"
+        >
+          {isOpen ? 'Close chat' : `Team chat${messages.length ? ` · ${messages.length}` : ''}`}
+        </button>
+      )}
       <section
         id="auction-chat-panel"
-        className={`${isOpen ? 'flex' : 'hidden'} fixed bottom-20 left-3 right-3 z-40 h-[min(70vh,620px)] flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl lg:bottom-4 lg:left-auto lg:right-4 lg:top-24 lg:flex lg:h-auto lg:w-[360px]`}
+        className={inlineOnMobile
+          ? 'mt-5 flex h-[min(60vh,480px)] min-h-[320px] w-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl lg:fixed lg:bottom-4 lg:left-auto lg:right-4 lg:top-24 lg:z-40 lg:mt-0 lg:h-auto lg:min-h-0 lg:w-[360px]'
+          : `${isOpen ? 'flex' : 'hidden'} fixed bottom-20 left-3 right-3 z-40 h-[min(70vh,620px)] flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-xl lg:bottom-4 lg:left-auto lg:right-4 lg:top-24 lg:flex lg:h-auto lg:w-[360px]`}
       >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
         <div>

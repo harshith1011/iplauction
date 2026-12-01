@@ -708,6 +708,12 @@ export default function App() {
                   myFranchise={selectedFranchise}
                   isHost={Boolean(identity.is_host)}
                 />
+                <Chat
+                  socket={socket}
+                  selectedFranchise={selectedFranchise}
+                  authToken={identity.token}
+                  inlineOnMobile
+                />
               </div>
               <div className="lg:col-span-4">
                 <TeamPurseBoard franchises={franchises} selectedFranchise={selectedFranchise} />
@@ -722,11 +728,13 @@ export default function App() {
           </div>
         )}
 
-        <Chat
-          socket={socket}
-          selectedFranchise={selectedFranchise}
-          authToken={identity.token}
-        />
+        {view !== 'auction' && (
+          <Chat
+            socket={socket}
+            selectedFranchise={selectedFranchise}
+            authToken={identity.token}
+          />
+        )}
         <RoomHistory open={historyOpen} token={identity.token} onClose={() => setHistoryOpen(false)} />
       </div>
     </div>

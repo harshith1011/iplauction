@@ -189,32 +189,32 @@ export default function AuctionBoard({ auction, player, outcomeNotice, franchise
 
       {/* Player info + bid controls */}
       <div className="mb-5 grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-700">
+        <div className="order-1 rounded-xl border border-amber-400/40 bg-gradient-to-br from-amber-400/10 to-slate-800/40 p-4">
           <div className="text-xs text-slate-400">PLAYER</div>
-          <div className="font-bold text-lg">{player?.name}</div>
+          <div className="mt-1 text-2xl font-black leading-tight text-amber-100 sm:text-lg">{player?.name}</div>
           <div className="text-xs text-slate-500">{player?.category} • {player?.origin} • {player?.player_type}</div>
           <div className="text-xs text-slate-500">Auction opens at ₹{baseCr.toFixed(2)} Cr</div>
           {player?.is_marquee && <span className="mt-1 inline-block text-[10px] bg-amber-500 text-slate-900 font-bold px-2 py-0.5 rounded">★ MARQUEE</span>}
         </div>
-        <div className="p-3 rounded-xl bg-blue-900/30 border border-blue-500/40">
+        <div className="order-2 rounded-xl border border-blue-400/50 bg-gradient-to-r from-blue-900/50 to-indigo-900/40 p-4">
           <div className="text-xs text-blue-400">{hasBidder ? 'CURRENT BID' : 'OPENING PRICE'}</div>
-          <div className="font-bold text-2xl text-white">₹{currentBid.toFixed(2)} Cr</div>
+          <div className="mt-1 text-4xl font-black tracking-tight text-white sm:text-2xl">₹{currentBid.toFixed(2)} Cr</div>
           {bidder && <div className="text-xs text-blue-300">by {teamLabel(bidder)}</div>}
         </div>
-        <div className="p-3 rounded-xl bg-emerald-900/30 border border-emerald-500/40">
+        <div className="order-4 rounded-xl border border-emerald-500/40 bg-emerald-900/30 p-3 md:order-3">
           <div className="text-xs text-emerald-400">YOUR PURSE</div>
           <div className="font-bold text-2xl text-white">₹{Number(myTeam?.purse_remaining_cr ?? 0).toFixed(2)} Cr</div>
           <div className="text-xs text-emerald-300">Squad {squadCount}/25</div>
         </div>
-        <div className="p-3 rounded-xl bg-purple-900/30 border border-purple-500/40">
+        <div className="order-5 rounded-xl border border-purple-500/40 bg-purple-900/30 p-3 md:order-4">
           <div className="text-xs text-purple-400">MIN INCREMENT</div>
           <div className="font-bold text-white">+₹{minInc(currentBid).toFixed(2)} Cr</div>
         </div>
-        <div className="p-3 rounded-xl bg-slate-800 border border-slate-700 flex flex-col justify-center">
+        <div className="order-3 flex flex-col justify-center rounded-xl border border-slate-700 bg-slate-800 p-3 md:order-5">
           <button
             onClick={() => onBid(nextBid)}
             disabled={!myTeam || !socketConnected || isCurrentBidder || cannotAffordMinimum || auction?.status !== 'bidding' || seconds <= 0}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold transition disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-500 text-white"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-4 text-lg font-black text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 sm:py-3 sm:text-base"
           >
             <Gavel size={17} aria-hidden="true" />
             Bid ₹{nextBid.toFixed(2)} Cr
