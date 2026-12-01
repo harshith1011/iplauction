@@ -1,0 +1,24 @@
+{
+  "name": "ipl-mega-auction-backend",
+  "version": "1.0.0",
+  "description": "IPL Mega Auction 2027 real-time bidding engine (2025 cycle ruleset)",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed": "node src/seed.js",
+    "prices": "node src/updatePrices.js",
+    "reset": "psql -U postgres -d ipl_auction -f schema.sql && node src/seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "ioredis": "^5.4.1",
+    "pg": "^8.11.5",
+    "socket.io": "^4.7.5",
+    "uuid": "^9.0.1",
+    "zod": "^3.23.8"
+  }
+}

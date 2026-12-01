@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-gray-50 text-gray-900 antialiased; }
+.auction-card { transition: transform .15s, box-shadow .15s; }
+.auction-card:hover { transform: translateY(-2px); }
+.timer-digit { font-variant-numeric: tabular-nums; }
