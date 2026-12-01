@@ -118,6 +118,11 @@ export default function ParticipantLobby({ franchises, inviteCode, joining, erro
             className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-amber-400"
           >
             <option value="">Select an available team</option>
+            {roomFranchises.length === 0 && (
+              <option value="" disabled>
+                No franchises are available for this room
+              </option>
+            )}
             {roomFranchises.map(team => (
               <option key={team.id} value={team.id} disabled={roomMode === 'join' && Boolean(team.participant_name)}>
                 {team.short_code}{roomMode === 'join' && team.participant_name ? ` (${team.participant_name}) — claimed` : ''}

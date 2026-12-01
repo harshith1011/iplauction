@@ -8,6 +8,7 @@ import { initSocket, getIO } from './socket.js';
 import routes from './routes.js';
 import { saveAuctionRoomResult } from './roomResults.js';
 import { syncAuctionSets } from './syncAuctionSets.js';
+import { DEFAULT_FRANCHISES, DEFAULT_ROOM_ID } from './franchises.js';
 
 dotenv.config();
 
@@ -131,6 +132,23 @@ async function start() {
       CREATE UNIQUE INDEX IF NOT EXISTS auction_participants_one_host_per_room ON auction_participants (room_id) WHERE is_host=TRUE;
       CREATE INDEX IF NOT EXISTS idx_auction_participants_client_id ON auction_participants (client_id)
     `);
+    await pool.query(
+      `INSERT INTO franchises (room_id, name, short_code, purse_remaining_cr, purse_start_cr)
+       SELECT $1, franchise.name, franchise.short_code, 120.00, 120.00
+       FROM unnest($2::text[], $3::text[]) AS franchise(name, short_code)
+       ON CONFLICT (room_id, short_code) DO NOTHING`,
+      [
+        DEFAULT_ROOM_ID,
+        DEFAULT_FRANCHISES.map(franchise => franchise.name),
+        DEFAULT_FRANCHISES.map(franchise => franchise.shortCode),
+      ]
+    );
+    await pool.query(
+      `INSERT INTO auction_state (room_id, status, current_set, current_order)
+       VALUES ($1, 'idle', 1, 0)
+       ON CONFLICT (room_id) DO NOTHING`,
+      [DEFAULT_ROOM_ID]
+    );
     await pool.query(`
       ALTER TABLE auction_state
       ADD CONSTRAINT auction_state_bid_timer_seconds_check

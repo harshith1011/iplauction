@@ -1,5 +1,6 @@
 import { query } from './db.js';
 import { AUCTION_PLAYERS, canonicalPlayerName } from './auctionSets.js';
+import { DEFAULT_FRANCHISES, DEFAULT_ROOM_ID } from './franchises.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -8,14 +9,6 @@ SEED: IPL Mega Auction 2027 player pool
 Sources: (1) Current core squads retained & traded-in for 2027 (Nov 2026 window)
          (2) Marquee / released stars released into Set-1 Auction Pool
 ==============================================================================*/
-
-const FRANCHISE_BY_CODE = {
-  CSK: 'Chennai Super Kings', MI: 'Mumbai Indians',
-  RCB: 'Royal Challengers Bengaluru', KKR: 'Kolkata Knight Riders',
-  SRH: 'Sunrisers Hyderabad', RR: 'Rajasthan Royals',
-  DC: 'Delhi Capitals', LSG: 'Lucknow Super Giants',
-  PBKS: 'Punjab Kings', GT: 'Gujarat Titans',
-};
 
 function P({ name, franchiseCode, origin = 'Indian', playerType = 'capped',
              category = 'Batter', basePriceLakh = 50, isMarquee = false,
@@ -291,9 +284,9 @@ const PLAYERS = buildPlayers();
 async function run() {
   console.log(`Seeding ${PLAYERS.length} players ...`);
   await query(`TRUNCATE TABLE auction_rooms RESTART IDENTITY CASCADE`);
-  const defaultRoomId = '00000000-0000-4000-8000-000000000001';
+  const defaultRoomId = DEFAULT_ROOM_ID;
   await query(`INSERT INTO auction_rooms (id) VALUES ($1)`, [defaultRoomId]);
-  for (const [code, name] of Object.entries(FRANCHISE_BY_CODE)) {
+  for (const { shortCode: code, name } of DEFAULT_FRANCHISES) {
     await query(
       `INSERT INTO franchises (room_id, name, short_code, purse_remaining_cr, purse_start_cr)
        VALUES ($1, $2, $3, $4, $4) ON CONFLICT (room_id, short_code) DO UPDATE
