@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 
 type Props = {
   franchises: any[]
+  franchiseLoadError: string
   hostAvailable: boolean
   roomRequired: boolean
   inviteCode: string
@@ -12,7 +13,7 @@ type Props = {
   onJoin: (name: string, franchiseId: string, claimHost: boolean, roomCode: string) => void
 }
 
-export default function ParticipantLobby({ franchises, inviteCode, joining, error, initialMode, onBack, onJoin }: Props) {
+export default function ParticipantLobby({ franchises, franchiseLoadError, inviteCode, joining, error, initialMode, onBack, onJoin }: Props) {
   const [name, setName] = useState('')
   const [franchiseId, setFranchiseId] = useState('')
   const [roomMode, setRoomMode] = useState<'create' | 'join'>(initialMode ?? (inviteCode ? 'join' : 'create'))
@@ -130,6 +131,9 @@ export default function ParticipantLobby({ franchises, inviteCode, joining, erro
             ))}
           </select>
         </label>
+        {roomMode === 'create' && franchiseLoadError && (
+          <p role="alert" className="mb-4 text-sm text-rose-300">{franchiseLoadError}</p>
+        )}
         {roomMode === 'create' && (
           <p className="mb-5 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-xs text-amber-100">
             You will be the host. Only the host can start, pause, or conclude the auction.

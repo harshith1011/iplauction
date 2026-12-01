@@ -71,6 +71,7 @@ export default function App() {
   const [roomRequired, setRoomRequired] = useState(false)
   const [joining, setJoining] = useState(false)
   const [joinError, setJoinError] = useState('')
+  const [franchiseLoadError, setFranchiseLoadError] = useState('')
   const [inviteStatus, setInviteStatus] = useState('')
   const [auctionPlayerId, setAuctionPlayerId] = useState<string | null>(null)
   const [draftStatus, setDraftStatus] = useState('')
@@ -105,10 +106,29 @@ export default function App() {
       if (!response.ok) throw new Error(`Request failed (${response.status}): ${url}`)
       return response.json()
     }
-    const [f, a] = await Promise.all([
+    const [franchiseResult, auctionResult] = await Promise.allSettled([
       getJson(`${API}/franchises`),
       getJson(`${API}/auction/state`),
     ])
+    if (franchiseResult.status === 'rejected') {
+      const message = franchiseResult.reason instanceof Error
+        ? franchiseResult.reason.message
+        : 'Could not load franchises.'
+      setFranchiseLoadError(message)
+      throw franchiseResult.reason
+    }
+    if (!Array.isArray(franchiseResult.value)) {
+      const message = 'The server returned an invalid franchise list.'
+      setFranchiseLoadError(message)
+      throw new Error(message)
+    }
+    const f = franchiseResult.value
+    setFranchises(f)
+    setFranchiseLoadError(f.length === 0
+      ? 'No franchises are configured for the default room. Restart the backend to provision its default teams.'
+      : '')
+    if (auctionResult.status === 'rejected') throw auctionResult.reason
+    const a = auctionResult.value
     const pageSize = 300
     const p: any[] = []
     let offset = 0
@@ -118,12 +138,18 @@ export default function App() {
       if (page.length < pageSize) break
       offset += pageSize
     }
-    setFranchises(f)
     setPlayers(p)
     setAuction(a)
   }, [identity?.token, inviteCode])
 
-  useEffect(() => { fetchAll() }, [fetchAll])
+  useEffect(() => {
+    fetchAll().catch(error => console.error('Could not load auction data', error))
+  }, [fetchAll])
+
+  useEffect(() => {
+    if (view !== 'lobby') return
+    fetchAll().catch(error => console.error('Could not refresh auction data for the lobby', error))
+  }, [fetchAll, view])
 
   useEffect(() => {
     const onPopState = () => {
@@ -459,6 +485,7 @@ export default function App() {
       <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#172554_0%,_#0b1020_48%,_#070b14_100%)] text-white">
         <ParticipantLobby
           franchises={franchises}
+          franchiseLoadError={franchiseLoadError}
           hostAvailable={hostAvailable}
           roomRequired={roomRequired}
           inviteCode={inviteCode}
