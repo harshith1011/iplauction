@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import RoomHistory from './RoomHistory'
+import { apiUrl } from '../api'
 
 type ActiveRoom = {
   room_id: string
@@ -36,7 +37,7 @@ export default function RoomDashboard({ token, inviteCode, onCreateRoom, onJoinI
     const controller = new AbortController()
     setLoading(true)
     setError('')
-    fetch('/api/participants/active-rooms', {
+    fetch(apiUrl('participants/active-rooms'), {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal,
     })

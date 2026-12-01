@@ -10,8 +10,9 @@ import RetentionSelection from './components/RetentionSelection'
 import ParticipantLobby from './components/ParticipantLobby'
 import RoomDashboard from './components/RoomDashboard'
 import RoomHistory from './components/RoomHistory'
+import { API_URL } from './api'
 
-const API = '/api'
+const API = API_URL
 const CLIENT_ID_KEY = 'auctionClientId'
 
 type AuctionOutcomeNotice =

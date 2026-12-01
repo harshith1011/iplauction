@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
+import { apiUrl } from '../api'
 
 export default function Chat({ socket, selectedFranchise, authToken }: {
   socket: any
@@ -13,7 +14,7 @@ export default function Chat({ socket, selectedFranchise, authToken }: {
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch('/api/chat', {
+      const response = await fetch(apiUrl('chat'), {
         headers: { Authorization: `Bearer ${authToken}` },
       })
       if (!response.ok) throw new Error(`Chat history request failed (${response.status})`)

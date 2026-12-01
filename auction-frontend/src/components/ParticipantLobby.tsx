@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
+import { apiUrl } from '../api'
 
 type Props = {
   franchises: any[]
@@ -31,7 +32,7 @@ export default function ParticipantLobby({ franchises, franchiseLoadError, invit
     const controller = new AbortController()
     setRoomFranchises([])
     setTeamLoadError('')
-    fetch(`/api/franchises?roomCode=${encodeURIComponent(roomCode.trim())}`, { signal: controller.signal })
+    fetch(apiUrl(`franchises?roomCode=${encodeURIComponent(roomCode.trim())}`), { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('Could not load teams for this invite code.')
         return response.json()

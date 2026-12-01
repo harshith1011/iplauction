@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiUrl } from '../api'
 
 type RoomResult = {
   room_id: string
@@ -41,7 +42,7 @@ export default function RoomHistory({ open, token, onClose }: Props) {
     const controller = new AbortController()
     setLoading(true)
     setError('')
-    fetch('/api/participants/history', {
+    fetch(apiUrl('participants/history'), {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal,
     })

@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 import { io, Socket } from 'socket.io-client'
-
-const BACKEND_URL = import.meta.env['VITE_BACKEND_URL'] || window.location.origin
+import { BACKEND_URL } from '../api'
 
 export const SocketContext = createContext<{ socket: Socket | null }>({ socket: null })
 
@@ -9,7 +8,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   const [socket, setSocket] = useState<Socket | null>(null)
 
   useEffect(() => {
-    const s = io(BACKEND_URL, { transports: ['polling', 'websocket'] })
+    const s = io(BACKEND_URL || undefined, { transports: ['polling', 'websocket'] })
     s.on('connect', () => {
       setSocket(s)
     })
